@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Checkout</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    max-width: 640px;
+    margin: auto;
+    padding: 30px 20px;
+    background: #f7faff;
+    color: #333;
+  }
+  h1 {
+    color: #3a7bd5;
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  section {
+    background: #e5f0ff;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    padding: 20px;
+  }
+  label {
+    display: block;
+    margin: 15px 0 6px;
+    font-weight: bold;
+  }
+  input[type="text"], input[type="tel"], select {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-sizing: border-box;
+  }
+  .radio-group {
+    display: flex;
+    gap: 20px;
+    margin: 10px 0 20px;
+  }
+  .radio-group label {
+    font-weight: normal;
+    cursor: pointer;
+  }
+  .summary-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+  }
+  button {
+    background-color: #3a7bd5;
+    color: white;
+    width: 100%;
+    padding: 16px;
+    font-size: 18px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    box-shadow: 0 6px 12px rgba(58, 123, 213, 0.4);
+    transition: background-color 0.3s ease;
+  }
+  button:hover {
+    background-color: #2a5bb7;
+  }
+  #successMessage {
+    text-align: center;
+    display: none;
+    color: #2b612a;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  #orderNumber {
+    font-size: 1.2em;
+    margin: 10px 0;
+  }
+  .success-buttons button {
+    width: 48%;
+    margin: 1%;
+    padding: 14px 0;
+  }
+</style>
+</head>
+<body>
+
+<h1>Checkout</h1>
+
+<div id="successMessage">
+  <p>Thank you! Your order has been successfully placed.</p>
+  <p id="orderNumber"></p>
+  <div class="success-buttons">
+    <button id="trackOrderBtn">Track Your Shipment</button>
+    <button id="goHomeBtn">Back to Home</button>
+  </div>
+</div>
+
+<form id="checkoutForm">
+
+  <section>
+    <h2>1. Payment Method</h2>
+    <div class="radio-group" id="paymentMethod">
+      <label><input type="radio" name="payment" value="cash" checked /> Cash on Delivery</label>
+      <label><input type="radio" name="payment" value="visa" /> Credit/Debit Card</label>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Shipping Details</h2>
+    <label for="fullName">Full Name:</label>
+    <input type="text" id="fullName" required placeholder="Your full name" />
+    <label for="address">Shipping Address:</label>
+    <input type="text" id="address" required placeholder="Street, City, Zip code" />
+    <label for="phone">Phone Number:</label>
+    <input type="tel" id="phone" required placeholder="+20 123 456 7890" />
+  </section>
+
+  <section>
+    <h2>3. Order Summary</h2>
+    <div id="orderSummary"></div>
+    <div class="summary-item"><strong>Total:</strong> <span id="orderTotal">$0.00</span></div>
+  </section>
+
+  <button type="submit">Confirm Purchase</button>
+</form>
+
+<script>
+  const shippingCost = 5.00;
+  const taxRate = 0.10;
+  const orderSummaryDiv = document.getElementById('orderSummary');
+  const orderTotalEl = document.getElementById('orderTotal');
+  const successMessage = document.getElementById('successMessage');
+  const checkoutForm = document.getElementById('checkoutForm');
+
+  let cartItems = JSON.parse(localStorage.getItem('cart')) || [];
+  const params = new URLSearchParams(window.location.search);
+  if(params.get('quickBuy')==='1'){
+    const quickBuyItem = sessionStorage.getItem('buyNow');
+    if(quickBuyItem){
+      cartItems = [JSON.parse(quickBuyItem)];
+      sessionStorage.removeItem('buyNow');
+    }
+  }
+
+  function renderSummary(){
+    orderSummaryDiv.innerHTML='';
+    if(cartItems.length===0){
+      orderSummaryDiv.innerHTML = '<p>Your cart is empty.</p>';
+      orderTotalEl.textContent = '$0.00';
+      return;
+    }
+    let subtotal=0;
+    cartItems.forEach(item=>{
+      const line = document.createElement('div');
+      line.className = 'summary-item';
+      const itemTotal = item.price * item.quantity;
+      subtotal += itemTotal;
+      line.textContent = `${item.title} x ${item.quantity}`;
+      const priceSpan = document.createElement('span');
+      priceSpan.textContent = `$${itemTotal.toFixed(2)}`;
+      line.appendChild(priceSpan);
+      orderSummaryDiv.appendChild(line);
+    });
+    const tax = subtotal*taxRate;
+    const total = subtotal + tax + shippingCost;
+
+    const shippingLine = document.createElement('div');
+    shippingLine.className = 'summary-item';
+    shippingLine.innerHTML = `<strong>Shipping:</strong><span>$${shippingCost.toFixed(2)}</span>`;
+    orderSummaryDiv.appendChild(shippingLine);
+
+    const taxLine = document.createElement('div');
+    taxLine.className = 'summary-item';
+    taxLine.innerHTML = `<strong>Tax (10%):</strong><span>$${tax.toFixed(2)}</span>`;
+    orderSummaryDiv.appendChild(taxLine);
+
+    orderTotalEl.textContent = `$${total.toFixed(2)}`;
+  }
+
+  renderSummary();
+
+  checkoutForm.onsubmit = e => {
+    e.preventDefault();
+
+    if(cartItems.length === 0){
+      alert('Your cart is empty.');
+      return;
+    }
+    const fullName = document.getElementById('fullName').value.trim();
+    const address = document.getElementById('address').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+
+    if(!fullName || !address || !phone){
+      alert('Please complete all required fields.');
+      return;
+    }
+
+    // Simulate order process
+    const orderNumber = 'ORD-' + Math.floor(Math.random()*900000 + 100000);
+
+    checkoutForm.style.display = 'none';
+    successMessage.style.display = 'block';
+    document.getElementById('orderNumber').textContent = `Order Number: ${orderNumber}`;
+
+    localStorage.removeItem('cart');
+  };
+
+  document.getElementById('trackOrderBtn').onclick = () => {
+    alert('Redirect to shipment tracking (not implemented).');
+  };
+
+  document.getElementById('goHomeBtn').onclick = () => {
+    window.location.href = 'index.html';
+  };
+</script>
+
+</body>
+</html>

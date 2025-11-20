@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Shopping Cart</title>
+<style>
+  body { font-family: Arial,sans-serif; background:#f7faff; max-width:900px; margin:auto; padding:30px 20px; color:#333; }
+  h1 { color:#3a7bd5; margin-bottom:20px; text-align:center; }
+  table { width:100%; border-collapse:collapse; margin-bottom:30px; }
+  th,td { border-bottom:1px solid #ddd; padding:12px; text-align:left; }
+  th { background:#e5f0ff; color:#3a7bd5; }
+  td img { width:60px; border-radius:8px; }
+  input[type=number] { width:60px; padding:5px; font-size:16px; border-radius:6px; border:1px solid #ccc;}
+  button.remove { background:#e74c3c; border:none; color:#fff; padding:8px 12px; border-radius:6px; cursor:pointer;}
+  button.remove:hover { background:#c0392b; }
+  .summary { background:#e5f0ff; padding:20px; border-radius:12px; font-size:18px; }
+  .summary p { margin:10px 0; display:flex; justify-content:space-between; }
+  button.checkout { background:#3a7bd5; border:none; color:#fff; width:100%; padding:18px; border-radius:12px; font-size:20px; font-weight:600; cursor:pointer; margin-top:20px; box-shadow:0 6px 12px rgba(58,123,213,0.4); transition:background-color 0.3s ease; }
+  button.checkout:hover { background:#2a5bb7; }
+  .empty-cart { text-align:center; font-size:20px; color:#777; margin-top:40px; }
+</style>
+</head>
+<body>
+
+<h1>Your Shopping Cart</h1>
+
+<table id="cartTable">
+  <thead>
+    <tr><th>Product</th><th>Title</th><th>Price</th><th>Quantity</th><th>Subtotal</th><th>Remove</th></tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<div class="empty-cart" id="emptyMsg" style="display:none;">Your cart is empty.</div>
+
+<div class="summary" id="priceSummary" style="display:none;">
+  <p><strong>Subtotal:</strong> <span id="subtotal">$0.00</span></p>
+  <p><strong>Shipping:</strong> <span id="shipping">$5.00</span></p>
+  <p><strong>Taxes:</strong> <span id="taxes">$0.00</span></p>
+  <hr />
+  <p><strong>Total:</strong> <span id="total">$0.00</span></p>
+  <button class="checkout" id="checkoutBtn">Proceed to Checkout</button>
+</div>
+
+<script>
+  const shippingCost = 5.00;
+  const taxRate = 0.10;
+  function getCart() { return JSON.parse(localStorage.getItem('cart')) || []; }
+  function saveCart(cart) { localStorage.setItem('cart', JSON.stringify(cart)); }
+  let cartItems = getCart();
+  const cartTableBody = document.querySelector('#cartTable tbody');
+  const emptyMsg = document.getElementById('emptyMsg');
+  const priceSummary = document.getElementById('priceSummary');
+  const subtotalEl = document.getElementById('subtotal');
+  const shippingEl = document.getElementById('shipping');
+  const taxesEl = document.getElementById('taxes');
+  const totalEl = document.getElementById('total');
+
+  function renderCart(){
+    cartTableBody.innerHTML='';
+    if(cartItems.length === 0){
+      emptyMsg.style.display='block';
+      priceSummary.style.display='none';
+      return;
+    }
+    emptyMsg.style.display='none';
+    priceSummary.style.display='block';
+
+    cartItems.forEach(item => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><img src="${item.img}" alt="${item.title}"></td>
+        <td>${item.title}</td>
+        <td>$${item.price.toFixed(2)}</td>
+        <td><input type="number" min="1" value="${item.quantity}" data-id="${item.id}"></td>
+        <td>$${(item.price * item.quantity).toFixed(2)}</td>
+        <td><button class="remove" data-id="${item.id}">Remove</button></td>
+      `;
+      cartTableBody.appendChild(tr);
+    });
+
+    updateSummary();
+    attachEventListeners();
+  }
+
+  function updateSummary(){
+    const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const taxes = subtotal * taxRate;
+    const total = subtotal + taxes + (cartItems.length>0 ? shippingCost : 0);
+    subtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+    shippingEl.textContent = cartItems.length>0 ? `$${shippingCost.toFixed(2)}` : '$0.00';
+    taxesEl.textContent = `$${taxes.toFixed(2)}`;
+    totalEl.textContent = `$${total.toFixed(2)}`;
+  }
+
+  function attachEventListeners(){
+    document.querySelectorAll('input[type="number"]').forEach(input=>{
+      input.onchange = e => {
+        const id = parseInt(e.target.dataset.id);
+        let val = parseInt(e.target.value);
+        if(isNaN(val) || val < 1){
+          val = 1;
+          e.target.value = 1;
+        }
+        const item = cartItems.find(i => i.id === id);
+        if(item){
+          item.quantity = val;
+          saveCart(cartItems);
+          renderCart();
+        }
+      };
+    });
+    document.querySelectorAll('button.remove').forEach(btn=>{
+      btn.onclick = e => {
+        const id = parseInt(e.target.dataset.id);
+        cartItems = cartItems.filter(i => i.id !== id);
+        saveCart(cartItems);
+        renderCart();
+      };
+    });
+    document.getElementById('checkoutBtn').onclick = () => {
+      location.href = 'checkout.html';
+    };
+  }
+
+  renderCart();
+</script>
+
+</body>
+</html>

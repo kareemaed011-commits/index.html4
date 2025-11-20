@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>locano - Browse Products</title>
+<style>
+  body { margin:0; font-family:Arial,sans-serif; background:#fff; color:#333; }
+  header {
+    background:#4a90e2; padding:16px 24px; color:#fff; font-size:24px; font-weight:bold;
+    text-align:center; position:relative;
+  }
+  header a {
+    position:absolute; right:24px; top:50%; transform:translateY(-50%);
+    color:#fff; text-decoration:none; font-size:28px; cursor:pointer;
+  }
+  .search-container { margin:20px auto; max-width:400px; text-align:center; }
+  .search-container input[type="search"]{
+    width:100%; padding:10px 15px; border-radius:30px; border:1px solid #ccc;
+    font-size:16px; outline-color:#4a90e2; transition:box-shadow 0.3s ease;
+  }
+  .search-container input[type="search"]:focus { box-shadow: 0 0 8px #4a90e2; }
+  .filters {
+    display:flex; flex-wrap:wrap; gap:16px; padding:20px 24px; justify-content:center;
+  }
+  .filter-group {
+    display:flex; flex-direction:column; flex:1; min-width:150px; max-width:200px;
+  }
+  .filter-group label { margin-bottom:8px; font-weight:bold; }
+  select { padding:8px; border:1px solid #ccc; border-radius:4px; }
+  .products {
+    display:flex; flex-wrap:wrap; gap:16px; padding:20px 24px; justify-content:center;
+  }
+  .product-card {
+    background:#f5faff; border:1px solid #cde2fc; border-radius:8px;
+    width:200px; padding:12px; cursor:pointer; transition:box-shadow 0.2s;
+  }
+  .product-card:hover { box-shadow:0 4px 12px rgba(74,144,226,0.2); }
+  .product-card img { width:100%; border-radius:4px; margin-bottom:8px; }
+  .product-title { font-weight:bold; margin-bottom:4px; }
+  .product-desc { font-size:14px; color:#666; }
+</style>
+</head>
+<body>
+
+<header>
+  locano
+  <a href="cart.html" title="Go to Cart" aria-label="Go to Cart">🛒</a>
+</header>
+
+<div class="search-container">
+  <input type="search" id="globalSearch" placeholder="Search products..." />
+</div>
+
+<div class="filters">
+  <div class="filter-group">
+    <label for="category">Category</label>
+    <select id="category">
+      <option value="all">All</option>
+      <option value="electronics">Electronics</option>
+      <option value="clothes">Clothes</option>
+      <option value="home">Home</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label for="rating">Rating</label>
+    <select id="rating">
+      <option value="any">Any</option>
+      <option value="4up">4 stars & up</option>
+      <option value="3up">3 stars & up</option>
+    </select>
+  </div>
+</div>
+
+<div class="products" id="productsContainer"></div>
+
+<script>
+  const products = [
+    {id:1,title:"Smartphone",desc:"Latest smartphone",img:"https://via.placeholder.com/400x300?text=Smartphone+1",category:"electronics",rating:4.5,price:699},
+    {id:2,title:"Jacket",desc:"Winter jacket",img:"https://via.placeholder.com/400x300?text=Jacket+1",category:"clothes",rating:4.0,price:120},
+    {id:3,title:"Sofa",desc:"Comfort sofa",img:"https://via.placeholder.com/400x300?text=Sofa+1",category:"home",rating:4.8,price:899},
+    {id:4,title:"Headphones",desc:"Wireless headphones",img:"https://via.placeholder.com/400x300?text=Headphones",category:"electronics",rating:4.2,price:99},
+    {id:5,title:"T-shirt",desc:"Cotton t-shirt",img:"https://via.placeholder.com/400x300?text=T-shirt",category:"clothes",rating:3.9,price:25},
+    {id:6,title:"Dining Table",desc:"Wood dining table",img:"https://via.placeholder.com/400x300?text=Dining+Table",category:"home",rating:4.1,price:350},
+    {id:7,title:"Smartwatch",desc:"Fitness smartwatch",img:"https://via.placeholder.com/400x300?text=Smartwatch",category:"electronics",rating:4.3,price:199},
+    {id:8,title:"Jeans",desc:"Slim fit jeans",img:"https://via.placeholder.com/400x300?text=Jeans",category:"clothes",rating:3.8,price:50},
+    {id:9,title:"Lamp",desc:"Desk lamp",img:"https://via.placeholder.com/400x300?text=Lamp",category:"home",rating:4.0,price:40},
+    {id:10,title:"Camera",desc:"Digital camera",img:"https://via.placeholder.com/400x300?text=Camera",category:"electronics",rating:4.7,price:499},
+    {id:11,title:"Backpack",desc:"Travel backpack",img:"https://via.placeholder.com/400x300?text=Backpack",category:"clothes",rating:4.4,price:70},
+    {id:12,title:"Coffee Maker",desc:"Automatic coffee maker",img:"https://via.placeholder.com/400x300?text=Coffee+Maker",category:"home",rating:4.3,price:130}
+  ];
+
+  const productsContainer = document.getElementById('productsContainer');
+
+  function renderProducts(list){
+    productsContainer.innerHTML='';
+    if(list.length === 0){
+      productsContainer.innerHTML = '<p style="text-align:center;">No products found.</p>';
+      return;
+    }
+    list.forEach(p=>{
+      const card=document.createElement('div');
+      card.className='product-card';
+      card.innerHTML=`
+        <img src="${p.img}" alt="${p.title}">
+        <div class="product-title">${p.title}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div><strong>Price: $${p.price.toFixed(2)}</strong></div>
+      `;
+      card.onclick=()=>{window.location.href=`product-detail.html?id=${p.id}`;};
+      productsContainer.appendChild(card);
+    });
+  }
+
+  function filterAndRender(){
+    const searchTerm=document.getElementById('globalSearch').value.toLowerCase();
+    const categoryFilter=document.getElementById('category').value;
+    const ratingFilter=document.getElementById('rating').value;
+    const filtered=products.filter(p=>{
+      const matchesSearch=p.title.toLowerCase().includes(searchTerm);
+      const matchesCategory=categoryFilter==='all' || p.category===categoryFilter;
+      const matchesRating=ratingFilter==='any' || (ratingFilter==='4up' && p.rating>=4) || (ratingFilter==='3up' && p.rating>=3);
+      return matchesSearch && matchesCategory && matchesRating;
+    });
+    renderProducts(filtered);
+  }
+
+  document.getElementById('globalSearch').addEventListener('input',filterAndRender);
+  document.getElementById('category').addEventListener('change',filterAndRender);
+  document.getElementById('rating').addEventListener('change',filterAndRender);
+
+  filterAndRender();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Product Detail</title>
+<style>
+  body { font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; background:#f7faff; margin:0; padding:40px 20px; max-width:900px; margin:auto; color:#333; }
+  h1 { color:#3a7bd5; margin-bottom:10px; }
+  .back-button { margin-bottom:20px; padding:10px 20px; background:#4a90e2; color:#fff; border:none; border-radius:8px; cursor:pointer; }
+  .container { display:flex; gap:40px; flex-wrap:wrap; }
+  .gallery { flex:1 1 300px; }
+  .gallery img { width:100%; border-radius:14px; box-shadow:0 8px 20px rgba(58,123,213,0.2); margin-bottom:15px; transition:transform 0.3s ease; }
+  .gallery img:hover { transform:scale(1.05); }
+  .thumbnails { display:flex; gap:12px; justify-content:center;}
+  .thumbnails img { width:60px; height:60px; border-radius:10px; cursor:pointer; border:2px solid transparent; transition:border-color 0.3s ease; }
+  .thumbnails img.selected { border-color:#3a7bd5;}
+  .details { flex:1 1 400px; }
+  .description { font-size:16px; color:#555; margin-bottom:25px; line-height:1.5; }
+  dl.specs { background:#e5f0ff; padding:20px; border-radius:12px; margin-bottom:30px;}
+  dt { font-weight:700; color:#3a7bd5; margin-top:12px; }
+  dd { margin-left:0; margin-bottom:10px; color:#4a4a4a; }
+  .quantity-add { margin-bottom:20px; }
+  .quantity-add label { font-weight:bold; }
+  .quantity-add input[type=number] { width:60px; padding:5px; border-radius:6px; border:1px solid #ccc; margin-left:10px; font-size:16px; }
+  .buttons { display:flex; gap:20px; flex-wrap:wrap; }
+  button.add-to-cart, button.buy-now {
+    flex:1; background:#3a7bd5; color:#fff; padding:18px; border:none; border-radius:12px;
+    font-size:18px; font-weight:600; cursor:pointer; box-shadow:0 6px 12px rgba(58,123,213,0.4);
+    transition:background-color 0.3s ease;
+  }
+  button.add-to-cart:hover, button.buy-now:hover { background:#2a5bb7; }
+  @media (max-width:700px) { .container { flex-direction:column; padding:0 10px; }}
+</style>
+</head>
+<body>
+
+<button class="back-button" onclick="history.back()">← Back to Products</button>
+
+<h1 id="productTitle">Product Title</h1>
+
+<div class="container">
+  <div class="gallery">
+    <img id="mainImage" src="" alt="Product Image"/>
+    <div class="thumbnails" id="thumbnailContainer"></div>
+  </div>
+  <div class="details">
+    <p class="description" id="productDescription"></p>
+    <dl class="specs" id="productSpecs"></dl>
+    <div class="quantity-add">
+      <label for="qtyInput">Quantity:</label>
+      <input type="number" id="qtyInput" value="1" min="1"/>
+    </div>
+    <div class="buttons">
+      <button id="addToCart" class="add-to-cart">Add to Cart</button>
+      <button id="buyNow" class="buy-now">Buy Now</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const products = [
+    {id:1,title:"Smartphone",desc:"Latest model smartphone with advanced features and sleek design for everyday use.",imgGallery:["https://via.placeholder.com/600x400?text=Smartphone+1","https://via.placeholder.com/600x400?text=Smartphone+2","https://via.placeholder.com/600x400?text=Smartphone+3"],specs:{Brand:"TechCorp",Weight:"180g",Color:"Black"},price:699},
+    {id:2,title:"Jacket",desc:"Stylish winter jacket made from premium wool, perfect to keep you warm and cozy.",imgGallery:["https://via.placeholder.com/600x400?text=Jacket+1","https://via.placeholder.com/600x400?text=Jacket+2"],specs:{Material:"Wool",Size:"M, L, XL",Color:"Blue"},price:120},
+    {id:3,title:"Sofa",desc:"Comfortable leather sofa that adds elegance and comfort to your living room.",imgGallery:["https://via.placeholder.com/600x400?text=Sofa+1"],specs:{Material:"Leather",Dimensions:"200x90x100 cm",Color:"Brown"},price:899},
+    {id:4,title:"Headphones",desc:"Wireless headphones for clear sound.",imgGallery:["https://via.placeholder.com/600x400?text=Headphones"],specs:{Brand:"SoundMax",Weight:"250g",Color:"Black"},price:99},
+    {id:5,title:"T-shirt",desc:"Cotton casual t-shirt.",imgGallery:["https://via.placeholder.com/600x400?text=T-shirt"],specs:{Material:"Cotton",Size:"S, M, L",Color:"White"},price:25},
+    {id:6,title:"Dining Table",desc:"Wooden dining table with 6 chairs.",imgGallery:["https://via.placeholder.com/600x400?text=Dining+Table"],specs:{Material:"Wood",Dimensions:"180x90x75 cm",Color:"Brown"},price:350},
+    {id:7,title:"Smartwatch",desc:"Fitness smartwatch with heart rate monitor.",imgGallery:["https://via.placeholder.com/600x400?text=Smartwatch"],specs:{Brand:"FitLife",Weight:"50g",Color:"Black"},price:199},
+    {id:8,title:"Jeans",desc:"Slim fit jeans for everyday wear.",imgGallery:["https://via.placeholder.com/600x400?text=Jeans"],specs:{Material:"Denim",Size:"30,32,34",Color:"Blue"},price:50},
+    {id:9,title:"Lamp",desc:"Modern desk lamp.",imgGallery:["https://via.placeholder.com/600x400?text=Lamp"],specs:{Material:"Plastic",Color:"White"},price:40},
+    {id:10,title:"Camera",desc:"Digital camera with high resolution.",imgGallery:["https://via.placeholder.com/600x400?text=Camera"],specs:{Brand:"CamPro",Weight:"400g",Color:"Black"},price:499},
+    {id:11,title:"Backpack",desc:"Travel backpack with extra compartments.",imgGallery:["https://via.placeholder.com/600x400?text=Backpack"],specs:{Material:"Polyester",Color:"Black"},price:70},
+    {id:12,title:"Coffee Maker",desc:"Automatic coffee maker with timer.",imgGallery:["https://via.placeholder.com/600x400?text=Coffee+Maker"],specs:{Brand:"BrewMaster",Color:"Silver"},price:130}
+  ];
+
+  const params = new URLSearchParams(window.location.search);
+  const productId = parseInt(params.get('id'));
+  const product = products.find(p=>p.id===productId);
+
+  if(product){
+    document.getElementById('productTitle').textContent=product.title;
+    document.getElementById('productDescription').textContent=product.desc;
+    const mainImage=document.getElementById('mainImage');
+    const thumbnailContainer=document.getElementById('thumbnailContainer');
+    mainImage.src=product.imgGallery[0];
+    thumbnailContainer.innerHTML='';
+    product.imgGallery.forEach((src,i)=>{
+      const thumb=document.createElement('img');
+      thumb.src=src.replace('600x400','100x100');
+      thumb.alt=`Thumbnail ${i+1}`;
+      thumb.className=i===0?'selected':'';
+      thumb.onclick=()=>{
+        document.querySelectorAll('.thumbnails img').forEach(img=>img.classList.remove('selected'));
+        thumb.classList.add('selected');
+        mainImage.src=src;
+      };
+      thumbnailContainer.appendChild(thumb);
+    });
+    const specsEl=document.getElementById('productSpecs');
+    specsEl.innerHTML='';
+    for(const[key,val] of Object.entries(product.specs)){
+      specsEl.insertAdjacentHTML('beforeend',`<dt>${key}:</dt><dd>${val}</dd>`);
+    }
+  } else {
+    document.body.innerHTML='<p style="text-align:center; font-size:18px; color:#777;">Product not found.</p>';
+  }
+
+  function getCart(){ const cartStr=localStorage.getItem('cart'); return cartStr?JSON.parse(cartStr):[]; }
+  function saveCart(cart){ localStorage.setItem('cart',JSON.stringify(cart)); }
+
+  document.getElementById('addToCart').onclick=()=>{
+    const qty=parseInt(document.getElementById('qtyInput').value);
+    if(qty<1||isNaN(qty)){ alert('Please enter a valid quantity.'); return; }
+    const cart=getCart();
+    const existingIndex=cart.findIndex(item=>item.id===product.id);
+    if(existingIndex!==-1){ cart[existingIndex].quantity+=qty; } else { cart.push({id:product.id,title:product.title,price:product.price,quantity:qty,img:product.imgGallery[0]}); }
+    saveCart(cart);
+    alert(`${qty} ${product.title} added to cart.`);
+  };
+
+  document.getElementById('buyNow').onclick=()=>{
+    const qty=parseInt(document.getElementById('qtyInput').value);
+    if(qty<1||isNaN(qty)){ alert('Please enter a valid quantity.'); return; }
+    const buyNowData={id:product.id,title:product.title,price:product.price,quantity:qty,img:product.imgGallery[0]};
+    sessionStorage.setItem('buyNow',JSON.stringify(buyNowData));
+    window.location.href='checkout.html?quickBuy=1';
+  };
+</script>
+
+</body>
+</html>
